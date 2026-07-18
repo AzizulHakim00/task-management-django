@@ -1,0 +1,10 @@
+{% if messages %}
+<div class="message-stack" aria-live="polite">
+    {% for message in messages %}
+        <div class="message message-{{ message.tags|default:'info' }}">
+            <span>{{ message }}</span>
+            <button type="button" class="message-close" aria-label="Dismiss notification">×</button>
+        </div>
+    {% endfor %}
+</div>
+{% endif %}

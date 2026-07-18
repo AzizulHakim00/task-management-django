@@ -1,7 +1,14 @@
 from django.urls import path
-from tasks.views import show_task
-from tasks.views import show_specific_task
+
+from . import views
+
+
+app_name = "tasks"
+
 urlpatterns = [
-    path('Show-task/' , show_task),
-    path('Show-task/<int:id>', show_specific_task)
+    path("", views.dashboard, name="dashboard"),
+    path("new/", views.task_create, name="create"),
+    path("<int:pk>/edit/", views.task_edit, name="edit"),
+    path("<int:pk>/delete/", views.task_delete, name="delete"),
+    path("<int:pk>/toggle/", views.task_toggle, name="toggle"),
 ]

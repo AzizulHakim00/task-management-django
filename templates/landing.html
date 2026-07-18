@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}TaskFlow — Make room for meaningful work{% endblock %}
+{% block public_content %}
+<section class="hero">
+    <div class="hero-copy">
+        <span class="eyebrow">A calmer way to get things done</span>
+        <h1>Make room for<br><span>meaningful work.</span></h1>
+        <p>Capture what matters, choose your next move, and see your progress without the clutter.</p>
+        <div class="hero-actions">
+            <a class="button button-primary button-large" href="{% url 'users:register' %}">Start for free <span aria-hidden="true">→</span></a>
+            <a class="button button-quiet button-large" href="{% url 'login' %}">I already have an account</a>
+        </div>
+        <div class="trust-row">
+            <span>✓ No setup required</span>
+            <span>✓ Your tasks stay private</span>
+            <span>✓ Works on every screen</span>
+        </div>
+    </div>
+    <div class="hero-visual" aria-label="TaskFlow dashboard preview">
+        <div class="preview-window">
+            <div class="preview-top"><i></i><i></i><i></i><span>Today</span></div>
+            <div class="preview-content">
+                <div class="preview-heading"><div><small>GOOD MORNING</small><strong>Focus on what matters</strong></div><b>3 of 5</b></div>
+                <div class="preview-progress"><span></span></div>
+                <div class="preview-card"><i class="check done">✓</i><div><strong>Review project requirements</strong><small>Completed this morning</small></div><em>Done</em></div>
+                <div class="preview-card"><i class="check"></i><div><strong>Prepare presentation outline</strong><small>Due today · High priority</small></div><em class="warm">In progress</em></div>
+                <div class="preview-card"><i class="check"></i><div><strong>Send weekly update</strong><small>Due tomorrow</small></div><em>To do</em></div>
+            </div>
+        </div>
+        <span class="float-card float-one">✦ <b>One clear next step</b></span>
+        <span class="float-card float-two"><b>60%</b> complete</span>
+    </div>
+</section>
+<section class="feature-strip">
+    <article><span>01</span><div><h2>Capture quickly</h2><p>Turn an idea into an organized task in seconds.</p></div></article>
+    <article><span>02</span><div><h2>Choose clearly</h2><p>Use priority, status, and due dates to find your focus.</p></div></article>
+    <article><span>03</span><div><h2>Finish confidently</h2><p>Track progress and build momentum one task at a time.</p></div></article>
+</section>
+{% endblock %}
