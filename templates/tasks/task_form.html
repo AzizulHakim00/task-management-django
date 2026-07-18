@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{% if mode == 'edit' %}Edit task{% else %}New task{% endif %} · TaskFlow{% endblock %}
+{% block content %}
+<div class="page-wrap narrow-wrap">
+    <a class="back-link" href="{% url 'tasks:dashboard' %}">← Back to dashboard</a>
+    <section class="form-card">
+        <div class="form-heading">
+            <span class="form-symbol">{% if mode == 'edit' %}✎{% else %}＋{% endif %}</span>
+            <div><span class="eyebrow">{% if mode == 'edit' %}MAKE A CHANGE{% else %}CAPTURE YOUR NEXT STEP{% endif %}</span><h1>{% if mode == 'edit' %}Edit task{% else %}Create a new task{% endif %}</h1><p>{% if mode == 'edit' %}Keep the details accurate and useful.{% else %}A clear task is easier to finish.{% endif %}</p></div>
+        </div>
+        <form method="post" class="task-form" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+            <div class="field field-wide">
+                <label for="{{ form.title.id_for_label }}">Task title <span>*</span></label>
+                {{ form.title }}
+                {% for error in form.title.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+            </div>
+            <div class="field field-wide">
+                <label for="{{ form.description.id_for_label }}">Description <small>Optional</small></label>
+                {{ form.description }}
+                {% for error in form.description.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+            </div>
+            <div class="form-grid">
+                <div class="field"><label for="{{ form.priority.id_for_label }}">Priority</label>{{ form.priority }}{% for error in form.priority.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
+                <div class="field"><label for="{{ form.status.id_for_label }}">Status</label>{{ form.status }}{% for error in form.status.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
+                <div class="field"><label for="{{ form.due_date.id_for_label }}">Due date <small>Optional</small></label>{{ form.due_date }}{% for error in form.due_date.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
+            </div>
+            <div class="form-actions">
+                <a class="button button-quiet" href="{% url 'tasks:dashboard' %}">Cancel</a>
+                <button class="button button-primary" type="submit">{% if mode == 'edit' %}Save changes{% else %}Create task{% endif %}</button>
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}

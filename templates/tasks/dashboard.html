@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · TaskFlow{% endblock %}
+{% block content %}
+<div class="page-wrap">
+    <section class="page-heading dashboard-heading">
+        <div>
+            <span class="eyebrow">{% now "l, F j" %}</span>
+            <h1>Hello, {{ user.first_name|default:user.username }}.</h1>
+            <p>Here’s your work at a glance. Keep the momentum going.</p>
+        </div>
+        <a class="button button-primary" href="{% url 'tasks:create' %}"><span aria-hidden="true">＋</span> New task</a>
+    </section>
+
+    <section class="stats-grid" aria-label="Task summary">
+        <article class="stat-card accent-purple"><span class="stat-icon">◎</span><div><small>All tasks</small><strong>{{ totals.total }}</strong></div><em>Your full list</em></article>
+        <article class="stat-card accent-blue"><span class="stat-icon">→</span><div><small>In progress</small><strong>{{ totals.in_progress }}</strong></div><em>Keep moving</em></article>
+        <article class="stat-card accent-amber"><span class="stat-icon">○</span><div><small>To do</small><strong>{{ totals.todo }}</strong></div><em>Ready to start</em></article>
+        <article class="stat-card accent-green"><span class="stat-icon">✓</span><div><small>Completed</small><strong>{{ totals.done }}</strong></div><em>Nice work</em></article>
+    </section>
+
+    <section class="tasks-section">
+        <div class="section-heading">
+            <div><h2>Your tasks</h2><p>{{ page_obj.paginator.count }} task{{ page_obj.paginator.count|pluralize }} in this view</p></div>
+            <form class="filters" method="get" action="{% url 'tasks:dashboard' %}">
+                <label class="search-field">
+                    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m20.7 19.3-4.1-4.1a7.5 7.5 0 1 0-1.4 1.4l4.1 4.1 1.4-1.4ZM5 11a6 6 0 1 1 12 0 6 6 0 0 1-12 0Z"/></svg>
+                    <span class="sr-only">Search tasks</span>
+                    <input type="search" name="q" value="{{ query }}" placeholder="Search tasks…">
+                </label>
+                <select name="status" aria-label="Filter by status">
+                    <option value="">All statuses</option>
+                    {% for value, label in status_choices %}<option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+                </select>
+                <select name="priority" aria-label="Filter by priority">
+                    <option value="">All priorities</option>
+                    {% for value, label in priority_choices %}<option value="{{ value }}" {% if selected_priority == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+                </select>
+                <button class="button button-secondary button-filter" type="submit">Filter</button>
+                {% if query or selected_status or selected_priority %}<a class="clear-filter" href="{% url 'tasks:dashboard' %}">Clear</a>{% endif %}
+            </form>
+        </div>
+
+        {% if page_obj %}
+        <div class="task-list">
+            {% for task in page_obj %}
+            <article class="task-card {% if task.status == 'done' %}task-done{% endif %}">
+                <form action="{% url 'tasks:toggle' task.pk %}" method="post" class="task-toggle-form">
+                    {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <button class="task-check" type="submit" aria-label="{% if task.status == 'done' %}Reopen{% else %}Complete{% endif %} {{ task.title }}">{% if task.status == 'done' %}✓{% endif %}</button>
+                </form>
+                <div class="task-main">
+                    <div class="task-title-row">
+                        <h3><a href="{% url 'tasks:edit' task.pk %}">{{ task.title }}</a></h3>
+                        <span class="priority priority-{{ task.priority }}">{{ task.get_priority_display }}</span>
+                    </div>
+                    {% if task.description %}<p>{{ task.description|truncatechars:150 }}</p>{% endif %}
+                    <div class="task-meta">
+                        <span class="status status-{{ task.status }}">{{ task.get_status_display }}</span>
+                        {% if task.due_date %}<span class="due {% if task.is_overdue %}overdue{% endif %}">⌑ {% if task.is_overdue %}Overdue · {% endif %}{{ task.due_date|date:"M j, Y" }}</span>{% else %}<span class="due">No due date</span>{% endif %}
+                    </div>
+                </div>
+                <div class="task-actions">
+                    <a class="icon-button" href="{% url 'tasks:edit' task.pk %}" aria-label="Edit {{ task.title }}" title="Edit">
+                        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m4 16.8-.8 4 4-.8L18.9 8.3l-3.2-3.2L4 16.8ZM20.7 6.5a1 1 0 0 0 0-1.4l-1.8-1.8a1 1 0 0 0-1.4 0l-1 1 3.2 3.2 1-1Z"/></svg>
+                    </a>
+                    <a class="icon-button danger" href="{% url 'tasks:delete' task.pk %}" aria-label="Delete {{ task.title }}" title="Delete">
+                        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 21a2 2 0 0 1-2-2V7h14v12a2 2 0 0 1-2 2H7ZM9 17h2V9H9v8Zm4 0h2V9h-2v8Zm3-13-1-1H9L8 4H4v2h16V4h-4Z"/></svg>
+                    </a>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <span>✓</span>
+            {% if query or selected_status or selected_priority %}
+                <h3>No matching tasks</h3><p>Try changing your search or filters.</p><a class="button button-secondary" href="{% url 'tasks:dashboard' %}">Clear filters</a>
+            {% else %}
+                <h3>Your list is clear</h3><p>Create your first task and take one small step forward.</p><a class="button button-primary" href="{% url 'tasks:create' %}">Create a task</a>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% if page_obj.paginator.num_pages > 1 %}
+        <nav class="pagination" aria-label="Task pages">
+            {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}&q={{ query|urlencode }}&status={{ selected_status }}&priority={{ selected_priority }}">← Previous</a>{% endif %}
+            <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+            {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}&q={{ query|urlencode }}&status={{ selected_status }}&priority={{ selected_priority }}">Next →</a>{% endif %}
+        </nav>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

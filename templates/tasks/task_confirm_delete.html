@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Delete task · TaskFlow{% endblock %}
+{% block content %}
+<div class="page-wrap narrow-wrap centered-wrap">
+    <section class="confirm-card">
+        <span class="confirm-icon">!</span>
+        <span class="eyebrow">PLEASE CONFIRM</span>
+        <h1>Delete this task?</h1>
+        <p>“{{ task.title }}” will be removed permanently. This action cannot be undone.</p>
+        <form method="post" class="confirm-actions">
+            {% csrf_token %}
+            <a class="button button-quiet" href="{% url 'tasks:dashboard' %}">Keep task</a>
+            <button class="button button-danger" type="submit">Delete permanently</button>
+        </form>
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Sign in · TaskFlow{% endblock %}
+{% block public_content %}
+<section class="auth-layout">
+    <div class="auth-intro">
+        <a class="brand brand-light" href="{% url 'home' %}"><span class="brand-mark">T</span><span>TaskFlow</span></a>
+        <div><span class="eyebrow">WELCOME BACK</span><h1>Pick up where<br>you left off.</h1><p>Your priorities, progress, and next steps are waiting.</p></div>
+        <blockquote>“Success is the sum of small efforts, repeated day in and day out.”<cite>— Robert Collier</cite></blockquote>
+    </div>
+    <div class="auth-panel">
+        <div class="auth-card">
+            <span class="eyebrow">SIGN IN</span><h2>Welcome back</h2><p>Enter your details to continue.</p>
+            <form method="post" class="auth-form" novalidate>
+                {% csrf_token %}
+                {% if form.non_field_errors %}<div class="form-errors">Your username or password is incorrect. Please try again.</div>{% endif %}
+                <div class="field"><label for="{{ form.username.id_for_label }}">Username</label><input type="text" name="username" value="{{ form.username.value|default:'' }}" maxlength="150" autocomplete="username" required autofocus placeholder="Your username">{% for error in form.username.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
+                <div class="field"><label for="{{ form.password.id_for_label }}">Password</label><input type="password" name="password" autocomplete="current-password" required placeholder="Your password">{% for error in form.password.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
+                {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+                <button class="button button-primary button-full" type="submit">Sign in <span aria-hidden="true">→</span></button>
+            </form>
+            <p class="auth-switch">New to TaskFlow? <a href="{% url 'users:register' %}">Create an account</a></p>
+        </div>
+    </div>
+</section>
+{% endblock %}
